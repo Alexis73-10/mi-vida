@@ -27,6 +27,11 @@
   <p><a href="#" onclick="location.reload();return false;" style="background:#ccfbf1;color:#0f766e">Intentar de nuevo</a></p>
 </div>
 <script>
+  // Atajos del ícono (mantener presionado): ?a=gasto, ?a=gasolina, ?a=servicio, ?a=preguntar
+  const accion = new URLSearchParams(location.search).get('a');
+  if (/^(gasto|gasolina|servicio|preguntar)$/.test(accion || '')) {
+    document.getElementById('app').src += '?a=' + accion;
+  }
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
   // Si el marco no termina de cargar en 25 s, mostramos la ayuda.
   let cargo = false;
