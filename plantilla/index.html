@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Instalar Mi vida en tu cuenta de Google</title>
+<style>
+  :root { --c:#0f766e; --s:#4b5563; }
+  body { margin:0; background:#f4f5f7; font-family:system-ui,-apple-system,Roboto,sans-serif; color:#1f2937; line-height:1.55; }
+  main { max-width:760px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { color:var(--c); font-size:28px; margin:8px 0 4px; }
+  h2 { font-size:20px; margin:0 0 8px; }
+  .card { background:#fff; border-radius:14px; padding:18px 18px 12px; margin:14px 0; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .paso { display:inline-block; background:var(--c); color:#fff; border-radius:99px; width:30px; height:30px; text-align:center; line-height:30px; font-weight:700; margin-right:8px; }
+  .sub { color:var(--s); }
+  .ojo { background:#fff7ed; border:1px solid #fed7aa; border-radius:10px; padding:10px 12px; margin:10px 0; }
+  .bien { background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; margin:10px 0; }
+  button.copiar { background:var(--c); color:#fff; border:0; border-radius:10px; padding:12px 16px; font-size:16px; font-weight:600; cursor:pointer; margin:4px 0 8px; }
+  button.copiar.ok { background:#16a34a; }
+  code, .k { background:#eef2f7; border-radius:6px; padding:1px 6px; font-family:ui-monospace,Consolas,monospace; font-size:.95em; }
+  b.menu { background:#e0f2f1; border-radius:6px; padding:1px 6px; }
+  li { margin:6px 0; }
+  a { color:var(--c); }
+</style>
+</head>
+<body>
+<main>
+<h1>Mi vida</h1>
+<p class="sub">Una app gratis para el celular donde llevas tu plata, tus pagos del mes, documentos con vencimiento, garantías, préstamos, pendientes, metas de ahorro y proyectos. Todo queda guardado en <b>tu propia cuenta de Google</b>: nadie más ve tus datos, ni siquiera quien te pasó esta guía.</p>
+
+<div class="card">
+  <h2>Antes de empezar</h2>
+  <ul>
+    <li>Necesitas una cuenta de Google (la de Gmail sirve).</li>
+    <li>Hazlo desde un <b>computador</b>: se demora unos 15 minutos y solo se hace una vez. Después usas la app en el celular.</li>
+    <li>Abre esta página en una pestaña y Google en otra, para ir copiando y pegando.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2><span class="paso">1</span>Crea una hoja de cálculo nueva</h2>
+  <ol>
+    <li>Entra a <a href="https://sheets.new" target="_blank" rel="noopener">sheets.new</a> (se abre una hoja en blanco).</li>
+    <li>Arriba a la izquierda, donde dice "Hoja de cálculo sin título", escribe <b>Mi vida</b>.</li>
+    <li>En el menú de arriba toca <b class="menu">Extensiones</b> &gt; <b class="menu">Apps Script</b>. Se abre una pestaña nueva con un editor de código. No te asustes: solo vas a pegar.</li>
+    <li>Arriba a la izquierda, donde dice "Proyecto sin título", escribe <b>Mi vida</b>.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2><span class="paso">2</span>Pega el primer archivo (Código.gs)</h2>
+  <ol>
+    <li>Toca este botón para copiar el código:<br><button class="copiar" data-archivo="Codigo.gs">Copiar Código.gs</button></li>
+    <li>En el editor ya está abierto el archivo <b>Código.gs</b> con unas líneas que dicen <code>function myFunction()</code>. Haz clic dentro, selecciona todo (<span class="k">Ctrl + A</span>) y pega (<span class="k">Ctrl + V</span>), reemplazando lo que había.</li>
+  </ol>
+  <div class="bien"><b>Opcional:</b> cerca del principio hay una línea así:<br><code>const CUENTAS_INICIALES = ['Banco', 'Billetera digital', 'Efectivo'];</code><br>Si quieres, cambia esos nombres por los tuyos antes de seguir (por ejemplo <code>['Bancolombia', 'Nequi', 'Efectivo']</code>). Deja las comillas y las comas. Si no lo cambias, después lo puedes cambiar en la hoja.</div>
+</div>
+
+<div class="card">
+  <h2><span class="paso">3</span>Crea el archivo App</h2>
+  <ol>
+    <li>A la izquierda, al lado de la palabra <b>Archivos</b>, toca el <b>+</b> y escoge <b class="menu">Secuencia de comandos</b>.</li>
+    <li>Ponle de nombre exactamente <b>App</b> y presiona Enter (Google le agrega ".gs" solo).</li>
+    <li>Copia el código con este botón:<br><button class="copiar" data-archivo="App.gs">Copiar App.gs</button></li>
+    <li>Selecciona todo lo que tenga el archivo nuevo (<span class="k">Ctrl + A</span>) y pega (<span class="k">Ctrl + V</span>).</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2><span class="paso">4</span>Crea el archivo Index</h2>
+  <ol>
+    <li>Otra vez el <b>+</b> al lado de <b>Archivos</b>, pero ahora escoge <b class="menu">HTML</b>.</li>
+    <li>Ponle de nombre exactamente <b>Index</b> (con I mayúscula) y presiona Enter.</li>
+    <li>Copia con este botón:<br><button class="copiar" data-archivo="Index.html">Copiar Index.html</button></li>
+    <li>Selecciona todo lo del archivo nuevo y pega.</li>
+    <li>Guarda: toca el ícono del disquete 💾 arriba (o <span class="k">Ctrl + S</span>).</li>
+  </ol>
+  <div class="ojo">Revisa que a la izquierda queden tres archivos: <b>Código.gs</b>, <b>App.gs</b> e <b>Index.html</b>.</div>
+</div>
+
+<div class="card">
+  <h2><span class="paso">5</span>Instala (crea tus hojas y tu formulario)</h2>
+  <ol>
+    <li>Haz clic en el archivo <b>Código.gs</b>.</li>
+    <li>Arriba, al lado del botón <b>Depurar</b>, hay una lista con un nombre de función. Ábrela y escoge <b>instalar</b>.</li>
+    <li>Toca <b class="menu">▶ Ejecutar</b>.</li>
+    <li>Google te pide permiso: toca <b>Revisar permisos</b> y escoge tu cuenta.</li>
+    <li>Sale un aviso que dice <b>"Google no verificó esta app"</b>. Es normal, porque la app la creaste tú en tu cuenta y no es de una empresa. Toca <b>Configuración avanzada</b> (o "Avanzado") y luego <b>Ir a Mi vida (no seguro)</b>.</li>
+    <li>Toca <b>Permitir</b> (si aparecen casillas, marca todas).</li>
+    <li>Espera a que abajo diga <b>"Ejecución completada"</b> (unos 20 a 40 segundos).</li>
+  </ol>
+  <div class="bien"><b>¿Por qué pide tantos permisos?</b> La app guarda tus datos en tus hojas de Google, guarda fotos de facturas en tu Drive, pone tus vencimientos en tu Google Calendar y te manda avisos a tu propio correo. Todo pasa dentro de tu cuenta; no se envía a nadie más.</div>
+</div>
+
+<div class="card">
+  <h2><span class="paso">6</span>Publica la app (para abrirla en el celular)</h2>
+  <ol>
+    <li>Arriba a la derecha toca el botón azul <b class="menu">Implementar</b> &gt; <b class="menu">Nueva implementación</b>.</li>
+    <li>Al lado de "Seleccionar tipo" toca el engranaje ⚙️ y escoge <b>Aplicación web</b>.</li>
+    <li>En <b>Ejecutar como</b> deja <b>Yo</b> (tu correo).</li>
+    <li>En <b>Quién tiene acceso</b> escoge <b>Solo yo</b>. Así nadie más puede abrir tu app aunque tenga el enlace.</li>
+    <li>Toca <b>Implementar</b>. Si vuelve a pedir permisos, acéptalos igual que antes.</li>
+    <li>Copia el enlace que aparece en <b>Aplicación web</b> (empieza por <code>https://script.google.com/macros/s/</code>). Ese es el enlace de tu app. Mándatelo por WhatsApp o correo para tenerlo en el celular.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2><span class="paso">7</span>Ponla en la pantalla del celular</h2>
+  <ul>
+    <li><b>Android (Chrome):</b> abre el enlace, entra con la misma cuenta de Google, toca los tres puntos ⋮ arriba a la derecha y escoge <b>Agregar a la pantalla principal</b>.</li>
+    <li><b>iPhone (Safari):</b> abre el enlace, toca el botón de compartir (el cuadrito con la flecha) y escoge <b>Agregar a inicio</b>.</li>
+  </ul>
+  <div class="ojo">Si sale <b>"Lo sentimos, no se puede abrir el archivo en este momento"</b>, casi siempre es porque en ese navegador hay varias cuentas de Google abiertas. Ábrelo en una ventana de incógnito, entra solo con tu cuenta, o cierra la sesión de las otras cuentas en ese navegador.</div>
+</div>
+
+<div class="card">
+  <h2><span class="paso">8</span>Primeros datos</h2>
+  <ol>
+    <li>Vuelve a la hoja <b>Mi vida</b> (la de sheets.new). Ya tiene pestañas nuevas abajo.</li>
+    <li>En la pestaña <b>Cuentas</b>, escribe en las celdas amarillas cuánta plata tienes hoy en cada cuenta. Si cambias el nombre de una cuenta ahí, luego usa el menú <b class="menu">Finanzas</b> &gt; <b class="menu">Actualizar listas del formulario</b> (el menú aparece al recargar la hoja).</li>
+    <li>Si tienes cobros automáticos (Netflix, Spotify, seguros), anótalos en <b>Gastos fijos</b>: la app los registra sola cada mes.</li>
+    <li>Lo que pagas a mano cada mes (arriendo, servicios) va en <b>Pagos frecuentes</b>, con el día límite. Las deudas, en <b>Deudas</b>.</li>
+    <li>Desde ahí, todo lo demás se hace en la app: el botón <b>+</b> sirve para anotar un gasto, un pendiente, un documento o un préstamo.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Opcional: la inteligencia artificial (gratis)</h2>
+  <p>Con una clave gratis de Gemini (de Google), la app entiende cosas como <i>"almuerzo 15 mil en efectivo"</i>, lee la foto de una factura y te resume cada mañana lo importante de tu correo. Sin la clave, la app funciona igual, solo que llenas los datos a mano.</p>
+  <ol>
+    <li>Entra a <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> con tu cuenta de Google, acepta las condiciones y toca <b>Crear clave de API</b> (Create API key). Copia la clave.</li>
+    <li>En el editor de Apps Script, a la izquierda, toca el engranaje ⚙️ <b>Configuración del proyecto</b>.</li>
+    <li>Baja hasta <b>Propiedades de la secuencia de comandos</b> y toca <b>Agregar propiedad</b>.</li>
+    <li>En <b>Propiedad</b> escribe exactamente <code>GEMINI_API_KEY</code> y en <b>Valor</b> pega tu clave. Toca <b>Guardar</b>.</li>
+  </ol>
+  <div class="ojo">Esa clave es como una contraseña: no se la mandes a nadie.</div>
+</div>
+
+<div class="card">
+  <h2>Bueno saber</h2>
+  <ul>
+    <li>Todos los días a las 7 a. m. la app te manda un correo <b>solo si hay algo</b>: un pago que se acerca, un documento por vencer o un presupuesto que se pasó.</li>
+    <li>Las fechas usan la hora de Colombia.</li>
+    <li>Tus datos están en tu Google Drive: la hoja <b>Mi vida</b> y otras que la app crea sola la primera vez (<b>Mi vida - Registros</b>, <b>Mi vida - Proyectos</b>) y las carpetas de facturas y documentos.</li>
+    <li>Si algún día te llega una versión nueva del código: pégala igual, guarda, y luego <b class="menu">Implementar</b> &gt; <b class="menu">Gestionar implementaciones</b> &gt; lápiz ✏️ &gt; en Versión escoge <b>Nueva versión</b> &gt; <b>Implementar</b>. El enlace de la app sigue siendo el mismo.</li>
+    <li>Si algo sale mal en el paso 5, vuelve a ejecutar <b>instalar</b>: no borra nada y completa lo que falte.</li>
+  </ul>
+</div>
+</main>
+<script>
+document.querySelectorAll('button.copiar').forEach(b => b.addEventListener('click', async () => {
+  const txt = b.textContent;
+  try {
+    const r = await fetch(b.dataset.archivo + '?v=' + Date.now());
+    if (!r.ok) throw new Error(r.status);
+    await navigator.clipboard.writeText(await r.text());
+    b.classList.add('ok'); b.textContent = '✓ Copiado. Ahora pégalo en el editor';
+  } catch (e) {
+    b.textContent = 'No se pudo copiar. Abre el archivo y cópialo a mano';
+    window.open(b.dataset.archivo, '_blank');
+  }
+  setTimeout(() => { b.classList.remove('ok'); b.textContent = txt; }, 6000);
+}));
+</script>
+</body>
+</html>
