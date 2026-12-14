@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi vida">
+<title>Mi vida</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  html, body { margin:0; height:100%; background:#f4f5f7; font-family:system-ui,-apple-system,Roboto,sans-serif; }
+  iframe { position:fixed; inset:0; width:100%; height:100%; border:0; }
+  #ayuda { display:none; position:fixed; inset:0; padding:40px 24px; text-align:center; color:#1f2937; background:#f4f5f7; }
+  #ayuda a { display:inline-block; margin-top:16px; padding:14px 20px; border-radius:12px; background:#0f766e; color:#fff; text-decoration:none; font-weight:600; }
+</style>
+</head>
+<body>
+<iframe id="app" src="https://script.google.com/macros/s/AKfycby_LMdPCfPmV8nPuCt7CD0UmH8iu5_ZiDKHy2yNTSnOJpsmOQJtQ29_7nPn26vtPb6Y/exec" allow="camera; clipboard-write" title="Mi vida"></iframe>
+<div id="ayuda">
+  <h2>No cargó la app</h2>
+  <p>Puede que Google te pida iniciar sesión. Ábrela una vez en el navegador, entra con tu cuenta y vuelve aquí.</p>
+  <a href="https://script.google.com/macros/s/AKfycby_LMdPCfPmV8nPuCt7CD0UmH8iu5_ZiDKHy2yNTSnOJpsmOQJtQ29_7nPn26vtPb6Y/exec" target="_blank" rel="noopener">Abrir en el navegador</a>
+  <p><a href="#" onclick="location.reload();return false;" style="background:#ccfbf1;color:#0f766e">Intentar de nuevo</a></p>
+</div>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+  // Si el marco no termina de cargar en 25 s, mostramos la ayuda.
+  let cargo = false;
+  document.getElementById('app').addEventListener('load', () => { cargo = true; });
+  setTimeout(() => { if (!cargo) document.getElementById('ayuda').style.display = 'block'; }, 25000);
+</script>
+</body>
+</html>
