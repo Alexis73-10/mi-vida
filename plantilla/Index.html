@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="theme-color" content="#0f766e">
+<style>
+  :root { --c:#0f766e; --c2:#ccfbf1; --bg:#f4f5f7; --t:#1f2937; --s:#6b7280; --r:#b91c1c; --a:#b45309; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Roboto,sans-serif; background:var(--bg); color:var(--t); font-size:16px; }
+  header { position:sticky; top:0; z-index:5; background:var(--c); color:#fff; padding:14px 16px; display:flex; align-items:center; gap:10px; }
+  header h1 { font-size:19px; margin:0; flex:1; }
+  header button { background:none; border:0; color:#fff; font-size:22px; padding:0 4px; }
+  main { padding:12px 12px 90px; max-width:640px; margin:0 auto; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:12px; box-shadow:0 1px 2px rgba(0,0,0,.06); }
+  .card h2 { font-size:17px; margin:0 0 8px; display:flex; align-items:center; gap:8px; }
+  .card h3 { font-size:14px; color:var(--s); margin:12px 0 4px; font-weight:600; }
+  .fila { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid #f0f0f0; font-size:15px; }
+  .fila:last-child { border-bottom:0; }
+  .fila b { white-space:nowrap; }
+  .sub { color:var(--s); font-size:13px; }
+  .grande { font-size:26px; font-weight:700; }
+  .btn { display:block; width:100%; border:0; border-radius:12px; padding:14px; font-size:16px; font-weight:600; background:var(--c); color:#fff; margin-top:10px; }
+  .btn.sec { background:var(--c2); color:var(--c); }
+  .btn:disabled { opacity:.5; }
+  .chip { display:inline-block; padding:2px 8px; border-radius:99px; font-size:12px; font-weight:600; }
+  .vencido { background:#fee2e2; color:var(--r); } .pronto { background:#fef3c7; color:var(--a); }
+  nav { position:fixed; bottom:0; left:0; right:0; background:#fff; display:flex; border-top:1px solid #e5e7eb; z-index:5; }
+  nav button { flex:1; border:0; background:none; padding:9px 0 12px; font-size:12px; color:var(--s); }
+  nav button span { display:block; font-size:21px; }
+  nav button.on { color:var(--c); font-weight:700; }
+  label.q { display:block; font-weight:600; margin:14px 0 6px; }
+  .ayuda { color:var(--s); font-size:13px; margin:-2px 0 6px; white-space:pre-line; }
+  input[type=text], input[type=date], input[type=time], textarea, select {
+    width:100%; padding:12px; font-size:16px; border:1px solid #d1d5db; border-radius:10px; background:#fff; font-family:inherit; }
+  .ops label { display:flex; align-items:center; gap:10px; padding:11px 12px; border:1px solid #e5e7eb; border-radius:10px; margin-bottom:6px; }
+  .ops label.sel { border-color:var(--c); background:var(--c2); }
+  .ops input { width:20px; height:20px; accent-color:var(--c); }
+  .err { color:var(--r); font-size:14px; margin-top:6px; }
+  .aviso { background:#fff7ed; border-radius:10px; padding:10px; font-size:14px; }
+  .ok { text-align:center; padding:30px 10px; } .ok .ic { font-size:54px; }
+  .cargando { text-align:center; color:var(--s); padding:40px 0; }
+  .mod { display:flex; align-items:center; gap:12px; } .mod .ic { font-size:30px; }
+  .tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  a { color:var(--c); }
+  .pill { border:1px solid #d1d5db; background:#fff; border-radius:99px; padding:7px 12px; font-size:14px; }
+  .pill.on { background:var(--c); border-color:var(--c); color:#fff; }
+  .chip.gris { background:#eef0f3; color:var(--s); } .chip.bien { background:#dcfce7; color:#15803d; }
+  .barra { height:8px; background:#eef0f3; border-radius:99px; overflow:hidden; margin:4px 0 2px; }
+  .barra i { display:block; height:100%; background:var(--c); border-radius:99px; }
+  .barra i.cerca { background:#d97706; } .barra i.pasado { background:var(--r); }
+  .foto { border:1px dashed #9ca3af; border-radius:10px; padding:12px; margin-top:14px; }
+  .foto img { max-width:100%; max-height:180px; border-radius:8px; margin-top:8px; display:block; }
+  .rejilla { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+  .rejilla button { border:1px solid #e5e7eb; background:#fff; border-radius:12px; padding:12px 4px; font-size:13px; color:var(--t); }
+  .rejilla button span { display:block; font-size:26px; margin-bottom:4px; }
+  .acciones { display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .acciones .pill { font-size:13px; padding:6px 10px; }
+  .item { padding:10px 0; border-bottom:1px solid #f0f0f0; } .item:last-child { border-bottom:0; }
+  .hecho { opacity:.55; }
+  #fab { position:fixed; right:16px; bottom:78px; width:58px; height:58px; border-radius:50%; border:0; background:var(--c); color:#fff;
+         font-size:32px; line-height:1; box-shadow:0 4px 12px rgba(0,0,0,.25); z-index:6; }
+  #velo { position:fixed; inset:0; background:rgba(0,0,0,.35); z-index:8; display:none; }
+  #hoja { position:fixed; left:0; right:0; bottom:0; background:#fff; border-radius:18px 18px 0 0; padding:14px 14px 24px; z-index:9;
+          max-width:640px; margin:0 auto; transform:translateY(105%); transition:transform .2s; }
+  #hoja.on { transform:none; } #velo.on { display:block; }
+  #hoja button.op { display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; padding:13px 6px; font-size:16px; text-align:left; border-bottom:1px solid #f0f0f0; }
+  #hoja button.op span { font-size:24px; width:32px; text-align:center; }
+  #toast { position:fixed; left:12px; right:12px; bottom:84px; max-width:600px; margin:0 auto; background:#1f2937; color:#fff; border-radius:12px;
+           padding:12px 14px; font-size:15px; display:none; z-index:10; align-items:center; gap:10px; }
+  #toast.on { display:flex; } #toast span { flex:1; } #toast button { background:none; border:0; color:#5eead4; font-weight:700; font-size:15px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; }
+  .valor { font-size:28px !important; font-weight:700; text-align:center; }
+  .mini { font-size:13px; padding:6px 10px; border-radius:99px; border:1px solid var(--c); background:#fff; color:var(--c); font-weight:600; white-space:nowrap; }
+  header .gira { animation:gira 1s linear infinite; display:inline-block; }
+  @keyframes gira { to { transform:rotate(360deg); } }
+  .gbar { display:flex; align-items:center; gap:6px; font-size:12px; color:var(--s); }
+  .gbar i { display:block; height:8px; border-radius:99px; background:var(--c); } .gbar i.ant { background:#cbd5e1; }
+  .ia { background:linear-gradient(90deg,#f0fdfa,#ecfeff); border:1px solid #99f6e4; border-radius:12px; padding:10px; margin-bottom:10px; }
+</style>
+</head>
+<body>
+<header><button id="atras" onclick="volver()" style="display:none">←</button><h1 id="titulo">Mi vida</h1><button id="refr" onclick="recargar()" title="Actualizar">⟳</button></header>
+<main id="app"><div class="cargando">Cargando…</div></main>
+<nav id="nav"></nav>
+<button id="fab" onclick="abrirHoja()" aria-label="Registrar">+</button>
+<div id="velo" onclick="cerrarHoja()"></div><div id="hoja"></div>
+<div id="toast"><span id="tmsg"></span><button id="tbtn"></button></div>
+
+<script>
+let MODS = [], EXTRA = {}, VISTA = 'inicio', PILA = [], FOTO = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hoyISO = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const pesos = n => '$' + Math.round(n).toLocaleString('es-CO');
+
+function llamar(fn, ...args) {
+  return new Promise((ok, mal) => google.script.run.withSuccessHandler(ok).withFailureHandler(e => mal(e))[fn](...args));
+}
+let PINTADAS = 0;
+const TABS = ['inicio', 'finanzas', 'moto', 'proyectos', 'mas'];
+function pintar(html, titulo) {
+  PINTADAS++;
+  $('#app').innerHTML = html; $('#titulo').textContent = titulo || 'Mi vida'; window.scrollTo(0, 0);
+  $('#atras').style.display = PILA.length || !TABS.includes(VISTA) ? '' : 'none';
+}
+
+/* ───── Botón Atrás del celular: cada pantalla nueva deja una entrada en el historial ───── */
+function marcarHist() { try { google.script.history.push({ t: Date.now() }); } catch (e) {} }
+function empujar(f) { PILA.push(f); marcarHist(); }
+function volver() {
+  if ($('#hoja').classList.contains('on')) return cerrarHoja();
+  const f = PILA.pop();
+  if (f) f();
+  else if (VISTA !== 'inicio') { VISTA = 'inicio'; navBar(); mostrar(); }
+  $('#atras').style.display = PILA.length || !TABS.includes(VISTA) ? '' : 'none';
+}
+try { google.script.history.setChangeHandler(() => volver()); } catch (e) {}
+
+/* ───── Aviso corto abajo ───── */
+let TT = null;
+function toast(msg, accion) {
+  $('#tmsg').textContent = msg;
+  const b = $('#tbtn');
+  b.style.display = accion ? '' : 'none';
+  if (accion) { b.textContent = accion.t; b.onclick = () => { $('#toast').classList.remove('on'); accion.f(); }; }
+  $('#toast').classList.add('on');
+  clearTimeout(TT); TT = setTimeout(() => $('#toast').classList.remove('on'), 5000);
+}
+
+/* ───── Menú del botón + ───── */
+function abrirHoja() {
+  const ops = [['💸', 'Gasto o ingreso', 'formRapido()'], ['📅', 'Evento', 'formEvento()'],
+    ['✅', 'Pendiente', "formReg('pendientes')"], ['🪪', 'Documento', "formReg('documentos')"], ['🤝', 'Préstamo', "formReg('prestamos')"],
+    ['🧾', 'Transferencia, deuda u otro (formulario completo)', "abrirForm('finanzas')"]];
+  $('#hoja').innerHTML = '<h2 style="margin:4px 6px 6px;font-size:17px">Registrar</h2>' +
+    ops.map(o => `<button class="op" onclick="cerrarHoja(true);${o[2]}"><span>${o[0]}</span>${esc(o[1])}</button>`).join('');
+  $('#hoja').classList.add('on'); $('#velo').classList.add('on'); marcarHist();
+}
+function cerrarHoja() { $('#hoja').classList.remove('on'); $('#velo').classList.remove('on'); }
+function cargando(t) { pintar('<div class="cargando">' + esc(t || 'Cargando…') + '</div>', $('#titulo').textContent); }
+function error(e) { pintar('<div class="card"><h2>No se pudo</h2><div class="err">' + esc(e && e.message || e) + '</div><button class="btn sec" onclick="recargar()">Intentar de nuevo</button></div>'); }
+
+function navBar() {
+  const items = [{ id: 'inicio', nombre: 'Inicio', icono: '🏠' }].concat(MODS, [{ id: 'mas', nombre: 'Más', icono: '☰' }]);
+  $('#nav').innerHTML = items.map(m => `<button class="${VISTA === m.id ? 'on' : ''}" onclick="ir('${m.id}')"><span>${m.icono}</span>${esc(m.nombre.split(' ')[0])}</button>`).join('');
+}
+function ir(v) { if (v !== 'inicio' && v !== VISTA) marcarHist(); VISTA = v; PILA = []; navBar(); mostrar(); }
+function atras() { volver(); }
+
+/* ───── Carga: muestra al instante lo último guardado y actualiza por detrás ───── */
+function guardarCache() { try { localStorage.setItem('mividaCache', JSON.stringify(EXTRA)); } catch (e) {} }
+function leerCache() { try { return JSON.parse(localStorage.getItem('mividaCache') || 'null'); } catch (e) { return null; } }
+async function recargar(silencioso) {
+  const hay = EXTRA && EXTRA.mods;
+  if (!silencioso || !hay) cargando();
+  $('#refr').classList.add('gira');
+  const antes = PINTADAS;
+  try {
+    EXTRA = await llamar('appInicio'); MODS = EXTRA.mods || []; guardarCache(); navBar();
+    if (!silencioso || !hay || PINTADAS === antes) mostrar();
+  } catch (e) { if (!silencioso || !hay) error(e); else toast('No pude actualizar: ' + (e.message || e)); }
+  $('#refr').classList.remove('gira');
+}
+function iniciar() {
+  const c = leerCache();
+  if (c && c.mods) { EXTRA = c; MODS = c.mods; navBar(); mostrar(); recargar(true); }
+  else recargar();
+}
+
+function mostrar() {
+  PILA = [];
+  if (VISTA === 'inicio') return vistaInicio();
+  if (VISTA === 'mas') return vistaMas();
+  if (VISTA === 'vencimientos') return pintar(tarjetaVencimientos(true), 'Vencimientos');
+  if (VISTA === 'suscripciones') return vistaSuscripciones();
+  if ((EXTRA.regs || []).some(r => r.id === VISTA)) return vistaRegistro(VISTA);
+  const m = MODS.find(x => x.id === VISTA);
+  if (!m) return vistaInicio();
+  if (m.resumen && m.resumen.error) return pintar(`<div class="card"><h2>${m.icono} ${esc(m.nombre)}</h2><div class="err">${esc(m.resumen.error)}</div></div>`, m.nombre);
+  if (m.id === 'finanzas') return vistaFinanzas(m);
+  if (m.id === 'moto') return vistaMoto(m);
+  if (m.id === 'proyectos') return vistaProyectos(m);
+}
+
+/* ───── Inicio ───── */
+function cuando(d) { return d < 0 ? 'Venció hace ' + (-d) + (d === -1 ? ' día' : ' días') : d === 0 ? 'Hoy' : d === 1 ? 'Mañana' : 'En ' + d + ' días'; }
+
+function tarjetaVencimientos() {
+  const v = EXTRA.venc || {};
+  if (v.error) return `<div class="card"><h2>📆 Próximos pagos</h2><div class="err">${esc(v.error)}</div></div>`;
+  const items = (v.items || []).slice(0, arguments[0] ? 99 : 8);
+  let h = '<div class="card"><h2>📆 Próximos pagos y vencimientos</h2>';
+  (v.saldoBajo || []).forEach(s => h += `<div class="aviso" style="margin-bottom:8px">⚠️ En ${esc(s.cuenta)} tienes ${pesos(s.saldo)} y los débitos automáticos de estos días suman ${pesos(s.necesita)}.</div>`);
+  if (!items.length) h += '<div class="sub">Nada en los próximos 30 días.</div>';
+  items.forEach(i => h += filaVenc(i));
+  return h + '</div>';
+}
+
+/** Una fila de vencimiento con su acción: "Ya lo pagué", "Hecho"/"Devuelto"/"Entregado" o abrir la sección. */
+function filaVenc(i) {
+  const k = (EXTRA.venc.items || []).indexOf(i);
+  const cls = i.dias < 0 ? 'vencido' : i.dias <= (i.aviso || EXTRA.avisoDias) ? 'pronto' : 'gris';
+  const d = i.reg ? defReg(i.reg) : null;
+  let acc = '';
+  if (i.pagar) acc = `<button class="mini" onclick="event.stopPropagation();pagarVenc(${k})">Ya lo pagué</button>`;
+  else if (d && d.estado) acc = `<button class="mini" onclick="event.stopPropagation();hechoVenc(${k}, this)">${esc(d.estado.fin)}</button>`;
+  return `<div class="fila" ${i.reg ? `onclick="abrirSeccion('${i.reg}')"` : ''}><span>${esc(i.titulo)}<br><span class="sub">${esc(i.fecha)}${i.valor ? ' · ' + pesos(i.valor) : ''}${i.auto ? ' · se debita solo' + (i.cuenta ? ' de ' + esc(i.cuenta) : '') : ''}</span>${acc ? '<div style="margin-top:6px">' + acc + '</div>' : ''}</span><span class="chip ${cls}" style="align-self:flex-start">${cuando(i.dias)}</span></div>`;
+}
+function pagarVenc(k) {
+  const i = EXTRA.venc.items[k];
+  formRapido(Object.assign({ titulo: 'Pagar: ' + i.titulo, venc: k }, i.pagar));
+}
+async function hechoVenc(k, b) {
+  const i = EXTRA.venc.items[k], d = defReg(i.reg);
+  b.disabled = true;
+  try { await llamar('appRegEstado', i.reg, i.fila, d.estado.fin); EXTRA.venc.items.splice(k, 1); guardarCache(); mostrar(); toast('Listo: ' + i.titulo); refrescarVenc(); }
+  catch (e) { b.disabled = false; toast(e.message || String(e)); }
+}
+function vistaVencimientos() {
+  const antes = VISTA;
+  empujar(() => { VISTA = antes; navBar(); mostrar(); });
+  VISTA = 'vencimientos';
+  pintar(tarjetaVencimientos(true), 'Vencimientos');
+}
+
+function tarjetaPresupuesto(completa) {
+  const p = EXTRA.pres || {};
+  if (p.error) return `<div class="card"><h2>🎯 Presupuesto del mes</h2><div class="err">${esc(p.error)}</div></div>`;
+  let h = '<div class="card"><h2>🎯 Presupuesto del mes</h2>';
+  if (!p.conTope) return h + `<div class="sub">Todavía no tienes topes. Ponle un tope a las categorías que quieras cuidar y la app te avisa al llegar al 80 %.</div><button class="btn sec" onclick="formTopes()">Poner topes</button></div>`;
+  const filas = completa ? p.filas.filter(f => f.tope) : p.alertas;
+  h += `<div class="sub">Llevas ${pesos(p.totalGastado)} de ${pesos(p.totalTope)} en las categorías con tope.</div>`;
+  if (!completa && !filas.length) h += '<div style="margin-top:6px"><span class="chip bien">Todo dentro del tope</span></div>';
+  filas.forEach(f => {
+    const pct = Math.round(f.pct * 100);
+    h += `<div style="margin-top:10px"><div class="fila" style="border:0;padding:0"><span>${esc(f.cat)}</span><b>${pesos(f.gastado)} <span class="sub">de ${pesos(f.tope)}</span></b></div>
+      <div class="barra"><i class="${f.estado}" style="width:${Math.min(100, pct)}%"></i></div>
+      <div class="sub">${pct} %${f.estado === 'pasado' ? ' · te pasaste ' + pesos(f.gastado - f.tope) : f.estado === 'cerca' ? ' · te quedan ' + pesos(f.tope - f.gastado) : ''}</div></div>`;
+  });
+  return h + `<button class="btn sec" onclick="formTopes()">Cambiar topes</button></div>`;
+}
+
+function formTopes() {
+  const p = EXTRA.pres || {};
+  empujar(mostrar);
+  let h = '<div class="card"><h2>Topes del mes</h2><div class="ayuda">Escribe cuánto quieres gastar como máximo cada mes. Deja vacío lo que no quieras controlar.</div>';
+  (p.filas || []).forEach((f, i) => h += `<label class="q">${esc(f.cat)} <span class="sub">(este mes: ${pesos(f.gastado)})</span></label><input type="text" inputmode="numeric" data-cat="${esc(f.cat)}" class="tope" oninput="fmtNum(this)" value="${f.tope ? Number(f.tope).toLocaleString('es-CO') : ''}">`);
+  h += '<div class="err" id="er"></div><button class="btn" onclick="guardarTopes(this)">Guardar topes</button></div>';
+  pintar(h, 'Presupuesto');
+}
+async function guardarTopes(b) {
+  const t = {}; document.querySelectorAll('input.tope').forEach(i => t[i.dataset.cat] = i.value.replace(/[^0-9]/g, ''));
+  b.disabled = true;
+  try { await llamar('appGuardarTopes', t); listo('Topes guardados', 'finanzas'); }
+  catch (e) { $('#er').textContent = e.message || e; b.disabled = false; }
+}
+
+function vistaInicio() {
+  let h = `<div class="card" style="padding:10px"><input type="search" id="bq" placeholder="🔎 Buscar en todo…" onkeydown="if(event.key==='Enter')buscar()" style="width:100%;padding:12px;font-size:16px;border:1px solid #d1d5db;border-radius:10px"></div>`;
+  h += tarjetaAtencion();
+  const fin = MODS.find(m => m.id === 'finanzas');
+  if (fin) {
+    const r = fin.resumen || {};
+    const total = (r.bloques || []).flatMap(b => b.filas).find(f => f[0] === 'Total');
+    const mes = (r.bloques || []).find(b => b.filas.some(f => f[0] === 'Gastos'));
+    const gastos = mes && mes.filas.find(f => f[0] === 'Gastos');
+    h += `<div class="card" onclick="ir('finanzas')"><div class="mod"><div class="ic">💰</div><div style="flex:1"><div class="sub">Plata en total</div><div class="grande">${esc(total ? total[1] : (r.error ? '—' : ''))}</div>${gastos ? `<div class="sub">Gastos del mes ${esc(gastos[1])}</div>` : ''}</div><span class="sub">›</span></div></div>`;
+  }
+  h += tarjetaCorreo();
+  MODS.filter(m => m.id !== 'finanzas').forEach(m => {
+    const r = m.resumen || {};
+    let linea = '';
+    if (r.error) linea = '<div class="err">' + esc(r.error) + '</div>';
+    else if (m.id === 'moto') {
+      const km = (r.datos || []).find(f => /kilometraje/i.test(f[0]));
+      const v = (r.alertas || []).filter(a => /vencido/i.test(a.estado)).length, p = (r.alertas || []).length - v;
+      linea = `<div class="sub">${esc(km ? km[1] : '')}</div><div class="tags">${v ? `<span class="chip vencido">${v} vencidos</span>` : ''}${p ? `<span class="chip pronto">${p} pronto</span>` : ''}${!v && !p ? '<span class="sub">Todo al día</span>' : ''}</div>`;
+    } else if (m.id === 'proyectos') {
+      const act = (r.proyectos || []).filter(p => p.estado !== 'Terminado').length;
+      const ev = (r.eventos || [])[0];
+      linea = `<div class="sub">${act} activos · ${ev ? 'Próximo: ' + esc(ev.titulo) + ' · ' + esc(ev.fecha) : 'Sin eventos próximos'}</div>`;
+    }
+    h += `<div class="card" onclick="ir('${m.id}')"><div class="mod"><div class="ic">${m.icono}</div><div style="flex:1"><h2 style="margin:0">${esc(m.nombre)}</h2>${linea}</div><span class="sub">›</span></div></div>`;
+  });
+  h += `<div class="card"><h2>Más secciones</h2><div class="rejilla">${seccionesMas()}</div></div><div style="height:40px"></div>`;
+  pintar(h, 'Mi vida');
+}
+
+/** Lo urgente: vencimientos dentro del aviso, saldo que no alcanza y presupuesto pasado o cerca. */
+function tarjetaAtencion() {
+  const v = EXTRA.venc || {}, p = EXTRA.pres || {};
+  if (v.error) return `<div class="card"><h2>📆 Vencimientos</h2><div class="err">${esc(v.error)}</div></div>`;
+  const todos = v.items || [];
+  const urg = todos.filter(i => i.dias <= (i.aviso || EXTRA.avisoDias) && !(i.auto && i.dias < 0));
+  let h = '<div class="card"><h2>📆 Para estar pendiente</h2>';
+  (v.saldoBajo || []).forEach(x => h += `<div class="aviso" style="margin-bottom:8px">⚠️ En ${esc(x.cuenta)} tienes ${pesos(x.saldo)} y los débitos automáticos de estos días suman ${pesos(x.necesita)}.</div>`);
+  (p.alertas || []).forEach(a => h += `<div class="aviso" style="margin-bottom:8px" onclick="ir('finanzas')">🎯 ${esc(a.cat)}: llevas ${pesos(a.gastado)} de ${pesos(a.tope)}${a.estado === 'pasado' ? ' (te pasaste)' : ''}.</div>`);
+  urg.slice(0, 6).forEach(i => h += filaVenc(i));
+  if (!urg.length) {
+    const sig = todos.find(i => i.dias >= 0);
+    h += `<div class="sub">Nada urgente.${sig ? ' Lo próximo: ' + esc(sig.titulo) + ', ' + cuando(sig.dias).toLowerCase() + '.' : ''}</div>`;
+  }
+  if (todos.length) h += `<button class="btn sec" onclick="vistaVencimientos()">Ver todos (${todos.length})</button>`;
+  return h + '</div>';
+}
+
+/* ───── Finanzas ───── */
+function vistaFinanzas(m) {
+  const r = m.resumen;
+  let h = `<button class="btn" onclick="formRapido()">+ Gasto o ingreso</button><div style="height:12px"></div><div class="card" id="graf"><h2>📊 Gastos del mes</h2><div class="sub">Cargando…</div></div>` + tarjetaPresupuesto(true);
+  setTimeout(cargarGrafico, 0);
+  (r.bloques || []).forEach(b => {
+    if (!b.filas.length) return;
+    h += '<div class="card">' + (b.titulo ? `<h2>${esc(b.titulo)}</h2>` : '');
+    b.filas.forEach((f, i) => {
+      if (i === 0 && !b.titulo && /cuenta|este mes|categor/i.test(f[0])) { h += `<h2>${esc(f[0])} <span class="sub">${esc(f[1])}</span></h2>`; return; }
+      h += `<div class="fila"><span>${esc(f[0])}</span><b>${esc(f[1])}${f[2] ? ' <span class="sub">' + esc(f[2]) + '</span>' : ''}</b></div>`;
+    });
+    h += '</div>';
+  });
+  if ((r.ultimos || []).length) {
+    h += '<div class="card"><h2>Últimos registros</h2>' + r.ultimos.map(u =>
+      `<div class="fila"><span>${esc(u.desc || u.cat)}<br><span class="sub">${esc(u.fecha)} · ${esc(u.tipo)} · ${esc(u.cuenta)}${u.destino ? ' → ' + esc(u.destino) : ''}</span></span><b>${esc(u.valor)}</b></div>`).join('') + '</div>';
+  }
+  h += `<a href="${m.hojaUrl}" target="_blank">Abrir la hoja completa</a>`;
+  pintar(h, m.nombre);
+}
+
+/* ───── Moto ───── */
+function vistaMoto(m) {
+  const r = m.resumen;
+  let h = `<button class="btn" onclick="abrirForm('moto')">+ Registrar algo de la moto</button><div style="height:12px"></div><div class="card"><h2>Estado</h2>`;
+  (r.datos || []).forEach(f => h += `<div class="fila"><span>${esc(f[0])}</span><b>${esc(f[1])}</b></div>`);
+  h += '</div>';
+  if ((r.alertas || []).length) {
+    h += '<div class="card"><h2>Pendientes</h2>' + r.alertas.map(a =>
+      `<div class="fila"><span>${esc(a.elemento)}<br><span class="sub">${a.kmFaltan ? 'Faltan ' + esc(a.kmFaltan) + ' km' : ''}${a.diasFaltan ? ' · ' + esc(a.diasFaltan) + ' días' : ''}</span></span><span class="chip ${/vencido/i.test(a.estado) ? 'vencido' : 'pronto'}">${esc(a.estado)}</span></div>`).join('') + '</div>';
+  }
+  h += `<a href="${m.hojaUrl}" target="_blank">Abrir la hoja de la moto</a>`;
+  pintar(h, m.nombre);
+}
+
+/* ───── Proyectos ───── */
+function datosProy() { return (MODS.find(x => x.id === 'proyectos') || {}).resumen || {}; }
+
+function vistaProyectos(m) {
+  const r = m.resumen;
+  let h = `<button class="btn" onclick="formProyecto()">+ Nuevo proyecto</button>
+    <button class="btn sec" onclick="formEvento()">📅 Programar un evento</button>
+    <button class="btn sec" onclick="formGastoProy()">💸 Gasto de un proyecto</button><div style="height:12px"></div>`;
+  const ps = r.proyectos || [];
+  if (!ps.length) h += '<div class="card sub">Todavía no hay proyectos. Crea el primero.</div>';
+  ps.forEach((p, i) => {
+    h += `<div class="card" onclick="verProyecto(${i})"><h2>${esc(p.nombre)} ${p.estado === 'Terminado' ? '<span class="chip pronto">Terminado</span>' : ''}</h2>
+      <div class="sub">${p.desc ? esc(p.desc) + '<br>' : ''}Gastado: <b>${pesos(p.total)}</b> · ${p.eventos.length} eventos próximos</div></div>`;
+  });
+  if ((r.eventos || []).length) {
+    h += '<div class="card"><h2>Próximos eventos</h2>' + r.eventos.map(e =>
+      `<div class="fila"><span>${esc(e.titulo)}<br><span class="sub">${esc(e.proyecto || 'Sin proyecto')}</span></span><b>${esc(e.fecha)}<br><span class="sub">${esc(e.inicio)}</span></b></div>`).join('') + '</div>';
+  }
+  h += `<a href="${m.hojaUrl}" target="_blank">Abrir la hoja de proyectos</a>`;
+  pintar(h, m.nombre);
+}
+
+function verProyecto(i) {
+  const p = datosProy().proyectos[i];
+  empujar(mostrar);
+  let h = `<div class="card"><h2>${esc(p.nombre)}</h2><div class="sub">${esc(p.desc)}</div>
+    <div class="grande" style="margin-top:8px">${pesos(p.total)}</div><div class="sub">gastado en total</div>
+    <button class="btn" onclick="formGastoProy('${esc(p.nombre)}')">💸 Agregar gasto</button>
+    <button class="btn sec" onclick="formEvento('${esc(p.nombre)}')">📅 Programar evento</button></div>`;
+  if (p.eventos.length) h += '<div class="card"><h2>Próximos eventos</h2>' + p.eventos.map(e => `<div class="fila"><span>${esc(e.titulo)}</span><b>${esc(e.fecha)} ${esc(e.inicio)}</b></div>`).join('') + '</div>';
+  if (p.gastos.length) h += '<div class="card"><h2>Últimos gastos</h2>' + p.gastos.map(g => `<div class="fila"><span>${esc(g.desc)}<br><span class="sub">${esc(g.fecha)} · ${esc(g.cuenta)}</span></span><b>${esc(g.valor)}</b></div>`).join('') + '</div>';
+  const nuevo = p.estado === 'Terminado' ? 'Activo' : 'Terminado';
+  h += `<button class="btn sec" onclick="estadoProy('${esc(p.nombre)}','${nuevo}')">${nuevo === 'Terminado' ? 'Marcar como terminado' : 'Reabrir proyecto'}</button>`;
+  pintar(h, p.nombre);
+}
+
+async function estadoProy(n, e) { cargando('Guardando…'); try { await llamar('appCambiarEstadoProyecto', n, e); listo('Proyecto actualizado', 'proyectos'); } catch (x) { error(x); } }
+
+function opcionesProy(sel) {
+  return (datosProy().proyectos || []).filter(p => p.estado !== 'Terminado' || p.nombre === sel)
+    .map(p => `<option ${p.nombre === sel ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('');
+}
+
+function formProyecto() {
+  empujar(mostrar);
+  pintar(`<div class="card"><label class="q">Nombre del proyecto</label><input type="text" id="pn" placeholder="Ej.: Arreglo del cuarto">
+    <label class="q">Descripción (opcional)</label><textarea id="pd" rows="3"></textarea><div class="err" id="er"></div>
+    <button class="btn" onclick="guardarProyecto(this)">Crear proyecto</button></div>`, 'Nuevo proyecto');
+}
+async function guardarProyecto(b) {
+  b.disabled = true;
+  try { await llamar('appNuevoProyecto', $('#pn').value, $('#pd').value); listo('Proyecto creado', 'proyectos'); }
+  catch (e) { $('#er').textContent = e.message || e; b.disabled = false; }
+}
+
+function formEvento(proy) {
+  empujar(mostrar);
+  pintar(`<div class="card"><label class="q">¿Qué evento?</label><input type="text" id="et" placeholder="Ej.: Comprar materiales">
+    <label class="q">Proyecto</label><select id="ep"><option value="">Sin proyecto</option>${opcionesProy(proy)}</select>
+    <label class="q">Fecha</label><input type="date" id="ef" value="${hoyISO()}">
+    <label class="q">Hora de inicio</label><div class="ayuda">Déjala vacía si es para todo el día.</div><input type="time" id="ei">
+    <label class="q">Hora de fin</label><div class="ayuda">Opcional. Si la dejas vacía dura una hora.</div><input type="time" id="eh">
+    <label class="q">Recordatorio</label><select id="ea"><option value="">El de tu calendario</option><option value="10">10 minutos antes</option><option value="60">1 hora antes</option><option value="1440">1 día antes</option></select>
+    <label class="q">Notas (opcional)</label><textarea id="en" rows="2"></textarea><div class="err" id="er"></div>
+    <button class="btn" onclick="guardarEvento(this)">Guardar en mi Google Calendar</button></div>`, 'Programar evento');
+}
+async function guardarEvento(b) {
+  b.disabled = true;
+  const ev = { titulo: $('#et').value.trim(), proyecto: $('#ep').value, fecha: $('#ef').value, inicio: $('#ei').value, fin: $('#eh').value, aviso: $('#ea').value, notas: $('#en').value };
+  try { await llamar('appNuevoEvento', ev); listo('Evento guardado en tu calendario', 'proyectos'); }
+  catch (e) { $('#er').textContent = e.message || e; b.disabled = false; }
+}
+
+function formGastoProy(proy) {
+  FOTO = null;
+  const r = datosProy();
+  if (!(r.proyectos || []).length) return formProyecto();
+  empujar(mostrar);
+  pintar(`<div class="card"><div class="ops" id="gt" style="display:flex;gap:8px"><button class="pill on" data-v="Gasto" onclick="tipoG(this)">Gasto</button><button class="pill" data-v="Ingreso" onclick="tipoG(this)">Ingreso del proyecto</button></div>
+    <label class="q">Proyecto</label><select id="gp">${opcionesProy(proy)}</select>
+    <label class="q">Valor</label><input type="text" inputmode="numeric" id="gv" placeholder="Ej.: 25.000" oninput="fmtNum(this)">
+    <label class="q">¿De qué cuenta?</label><div class="ops" id="gc">${(r.cuentas || []).map(c => `<label><input type="radio" name="gc" value="${esc(c)}" onchange="marcar(this)">${esc(c)}</label>`).join('')}</div>
+    <label class="q">Categoría</label><select id="gk">${(r.categorias || []).map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    <label class="q">¿En qué fue? (opcional)</label><input type="text" id="gd">
+    <label class="q">Fecha</label><input type="date" id="gf" value="${hoyISO()}">
+    ${bloqueFoto()}
+    <div class="ayuda" style="margin-top:8px">Queda en tus finanzas (Movimientos) con el proyecto anotado. No lo registres otra vez en el formulario.</div>
+    <div class="err" id="er"></div><button class="btn" onclick="guardarGastoProy(this)">Guardar</button></div>`, 'Gasto de proyecto');
+}
+function tipoG(b) { document.querySelectorAll('#gt .pill').forEach(x => x.classList.toggle('on', x === b)); }
+async function guardarGastoProy(b) {
+  const c = document.querySelector('input[name=gc]:checked');
+  const g = { tipo: document.querySelector('#gt .pill.on').dataset.v, proyecto: $('#gp').value, valor: $('#gv').value, cuenta: c ? c.value : '',
+              categoria: $('#gk').value, desc: $('#gd').value, fecha: $('#gf').value, foto: FOTO };
+  b.disabled = true;
+  try { await llamar('appGastoProyecto', g); listo('Guardado en tus finanzas', 'proyectos'); }
+  catch (e) { $('#er').textContent = e.message || e; b.disabled = false; }
+}
+
+/* ───── Motor de formularios: dibuja el formulario de Google del módulo y lo envía ───── */
+let F = null; // { def, pag, camino:[], resp:{} }
+
+async function abrirForm(id) {
+  const volver = VISTA;
+  empujar(() => { VISTA = volver; navBar(); mostrar(); });
+  cargando('Abriendo formulario…');
+  FOTO = null;
+  try { F = { def: await llamar('appFormulario', id, false), pag: 0, camino: [], resp: {} }; dibujarPag(); }
+  catch (e) { error(e); }
+}
+
+const esValor = t => /valor|precio|costo|total|\$/i.test(t) && !/km|kil[oó]metr|gal[oó]n|litro|foto|factura|recibo|garant/i.test(t);
+const esNumero = t => esValor(t) || /km|kil[oó]metr|gal[oó]n/i.test(t);
+function fmtNum(el) {
+  const dec = /gal[oó]n|litro/i.test(el.dataset.t || '');
+  if (dec) return;
+  const d = el.value.replace(/[^0-9]/g, '');
+  el.value = d ? Number(d).toLocaleString('es-CO') : '';
+}
+
+function bloqueFoto() {
+  return `<div class="foto" id="bfoto"><b>📷 Foto de la factura</b> <span class="sub">(opcional)</span>
+    <div class="ayuda">Se guarda en tu Drive, en la carpeta "Mi vida - Facturas", y queda enlazada al registro.</div>
+    <input type="file" accept="image/*,application/pdf" onchange="leerFoto(this)">
+    <div id="vfoto">${FOTO ? (FOTO.tipo === 'application/pdf' ? '📄 ' + esc(FOTO.nombre) : `<img src="data:${FOTO.tipo};base64,${FOTO.base64}">`) : ''}</div></div>`;
+}
+
+/** Lee la foto y la reduce a 1600 px en JPEG para que suba rápido. Los PDF van tal cual (máx. 8 MB). */
+function leerFoto(inp) {
+  const f = inp.files[0];
+  if (!f) { FOTO = null; $('#vfoto').innerHTML = ''; return; }
+  const lector = new FileReader();
+  if (f.type === 'application/pdf') {
+    if (f.size > 8e6) { alertaFoto('El PDF pesa más de 8 MB.'); inp.value = ''; return; }
+    lector.onload = () => { FOTO = { base64: lector.result.split(',')[1], tipo: f.type, nombre: f.name }; $('#vfoto').innerHTML = '📄 ' + esc(f.name); };
+    return lector.readAsDataURL(f);
+  }
+  lector.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', 0.75);
+      FOTO = { base64: url.split(',')[1], tipo: 'image/jpeg', nombre: (f.name || 'factura').replace(/\.[^.]+$/, '') + '.jpg' };
+      $('#vfoto').innerHTML = `<img src="${url}">`;
+    };
+    img.onerror = () => alertaFoto('No pude leer esa imagen. Prueba con otra foto.');
+    img.src = lector.result;
+  };
+  lector.readAsDataURL(f);
+}
+function alertaFoto(t) { $('#vfoto').innerHTML = '<div class="err">' + esc(t) + '</div>'; FOTO = null; }
+
+function dibujarPag() {
+  const p = F.def.paginas[F.pag];
+  let h = '<div class="card">';
+  if (F.pag === 0) h += `<h2>${esc(p.titulo)}</h2>`; else h += `<h2>${esc(p.titulo)}</h2>`;
+  if (p.ayuda) h += `<div class="ayuda">${esc(p.ayuda)}</div>`;
+  p.preguntas.forEach(q => h += pregunta(q));
+  if (F.def.modulo === 'finanzas' && F.pag > 0) h += bloqueFoto();
+  h += `<div class="err" id="er"></div><button class="btn" id="sig" onclick="siguiente(this)"></button></div>`;
+  pintar(h, F.def.nombre);
+  $('#atras').style.display = '';
+  actualizarBoton();
+}
+
+function pregunta(q) {
+  const v = F.resp[q.id];
+  const t = `<label class="q">${esc(q.titulo)}${q.obligatoria ? ' <span style="color:var(--r)">*</span>' : ''}</label>` + (q.ayuda ? `<div class="ayuda">${esc(q.ayuda)}</div>` : '');
+  const n = 'q' + q.id;
+  switch (q.tipo) {
+    case 'titulo': return `<h3>${esc(q.titulo)}</h3>` + (q.ayuda ? `<div class="ayuda">${esc(q.ayuda)}</div>` : '');
+    case 'texto':
+      return t + `<input type="text" id="${n}" data-t="${esc(q.titulo)}" ${esNumero(q.titulo) ? 'inputmode="decimal"' : ''} ${esValor(q.titulo) ? 'oninput="fmtNum(this)"' : ''} value="${esc(v || '')}">`;
+    case 'parrafo': return t + `<textarea id="${n}" rows="3">${esc(v || '')}</textarea>`;
+    case 'fecha': return t + `<input type="date" id="${n}" value="${esc(v || '')}">`;
+    case 'hora': return t + `<input type="time" id="${n}" value="${esc(v || '')}">`;
+    case 'fechahora': return t + `<input type="datetime-local" id="${n}" value="${esc(v || '')}" style="width:100%;padding:12px;font-size:16px">`;
+    case 'lista':
+      return t + `<select id="${n}" onchange="actualizarBoton()"><option value="">Escoger…</option>${q.opciones.map(o => `<option ${o.valor === v ? 'selected' : ''}>${esc(o.valor)}</option>`).join('')}</select>`;
+    case 'opcion': case 'casillas': {
+      const tipo = q.tipo === 'opcion' ? 'radio' : 'checkbox';
+      const sel = x => q.tipo === 'opcion' ? v === x : (v || []).includes(x);
+      let o = q.opciones.map(op => `<label class="${sel(op.valor) ? 'sel' : ''}"><input type="${tipo}" name="${n}" value="${esc(op.valor)}" ${sel(op.valor) ? 'checked' : ''} onchange="marcar(this)">${esc(op.valor)}</label>`).join('');
+      if (q.otra) o += `<label><input type="${tipo}" name="${n}" value="__otra" onchange="marcar(this)">Otra: <input type="text" id="${n}_otra" style="flex:1;padding:6px"></label>`;
+      return t + `<div class="ops">${o}</div>`;
+    }
+    case 'escala': {
+      let o = ''; for (let i = q.min; i <= q.max; i++) o += `<label class="${v == i ? 'sel' : ''}" style="display:inline-flex;margin-right:6px"><input type="radio" name="${n}" value="${i}" ${v == i ? 'checked' : ''} onchange="marcar(this)">${i}</label>`;
+      return t + `<div class="ops">${o}</div>`;
+    }
+    case 'archivo': return t + `<div class="aviso">Las fotos no se pueden subir desde la app. Si quieres guardar la foto, usa el <a href="${F.def.url}" target="_blank">formulario de Google</a>.</div>`;
+    default: return t + `<div class="aviso">Esta pregunta solo se puede responder en el <a href="${F.def.url}" target="_blank">formulario de Google</a>.</div>`;
+  }
+}
+
+function marcar(inp) {
+  if (inp.type === 'radio') document.querySelectorAll(`input[name="${inp.name}"]`).forEach(x => x.closest('label').classList.toggle('sel', x.checked));
+  else inp.closest('label').classList.toggle('sel', inp.checked);
+  actualizarBoton();
+}
+
+function leerPag() {
+  const p = F.def.paginas[F.pag];
+  p.preguntas.forEach(q => {
+    const n = 'q' + q.id;
+    if (['texto', 'parrafo', 'fecha', 'hora', 'fechahora', 'lista'].includes(q.tipo)) {
+      const el = document.getElementById(n); if (el) F.resp[q.id] = el.value.trim();
+    } else if (q.tipo === 'opcion' || q.tipo === 'escala') {
+      const el = document.querySelector(`input[name="${n}"]:checked`);
+      F.resp[q.id] = el ? (el.value === '__otra' ? ($('#' + n + '_otra').value.trim()) : el.value) : '';
+    } else if (q.tipo === 'casillas') {
+      F.resp[q.id] = [...document.querySelectorAll(`input[name="${n}"]:checked`)].map(el => el.value === '__otra' ? $('#' + n + '_otra').value.trim() : el.value).filter(Boolean);
+    }
+  });
+}
+
+/** A dónde va el formulario al terminar esta sección: número de sección o 'enviar'. */
+function destino() {
+  const p = F.def.paginas[F.pag];
+  let nav = p.fin;
+  p.preguntas.forEach(q => {
+    if (!q.salta) return;
+    const op = q.opciones.find(o => o.valor === F.resp[q.id]);
+    if (op && op.nav) nav = op.nav;
+  });
+  if (nav.tipo === 'enviar') return 'enviar';
+  if (nav.tipo === 'ir' && nav.pagina != null) return nav.pagina;
+  return F.pag + 1 < F.def.paginas.length ? F.pag + 1 : 'enviar';
+}
+
+function actualizarBoton() { leerPag(); const b = $('#sig'); if (b) b.textContent = destino() === 'enviar' ? 'Guardar' : 'Siguiente'; }
+
+async function siguiente(b) {
+  leerPag();
+  const p = F.def.paginas[F.pag];
+  const falta = p.preguntas.find(q => q.obligatoria && ['texto','parrafo','fecha','hora','fechahora','lista','opcion','casillas','escala'].includes(q.tipo) && (!F.resp[q.id] || (Array.isArray(F.resp[q.id]) && !F.resp[q.id].length)));
+  if (falta) { $('#er').textContent = 'Falta responder: ' + falta.titulo; return; }
+  const mal = p.preguntas.find(q => q.tipo === 'texto' && esValor(q.titulo) && F.resp[q.id] && !/^[0-9.]+$/.test(F.resp[q.id]));
+  if (mal) { $('#er').textContent = 'Escribe solo números en: ' + mal.titulo; return; }
+  const d = destino();
+  if (d !== 'enviar') {
+    F.camino.push(F.pag); F.pag = d;
+    empujar(() => { F.pag = F.camino.pop(); dibujarPag(); });
+    return dibujarPag();
+  }
+  b.disabled = true; b.textContent = FOTO ? 'Guardando con la foto…' : 'Guardando…';
+  const visitadas = F.camino.concat([F.pag]);
+  const resp = [];
+  visitadas.forEach(i => F.def.paginas[i].preguntas.forEach(q => { if (q.id in F.resp) resp.push({ id: q.id, valor: F.resp[q.id] }); }));
+  try {
+    const r = await llamar('appEnviar', F.def.modulo, resp, F.def.modulo === 'finanzas' ? FOTO : null);
+    FOTO = null;
+    listo('Quedó registrado', F.def.modulo, true, r && r.factura === 'pendiente' ? 'La foto quedó guardada en tu Drive. El enlace aparecerá en Movimientos en un rato.' : r && r.factura ? 'La foto quedó enlazada en Movimientos.' : '');
+  }
+  catch (e) { $('#er').textContent = (e.message || e) + ' Intenta de nuevo.'; b.disabled = false; b.textContent = 'Guardar'; }
+}
+
+function listo(msg, mod, otroForm, nota) {
+  toast('✅ ' + msg + (nota ? '. ' + nota : ''), otroForm ? { t: 'Otro', f: () => abrirForm(mod) } : null);
+  PILA = [];
+  if (['finanzas', 'moto', 'proyectos'].includes(mod)) VISTA = mod;
+  navBar();
+  if (EXTRA && EXTRA.mods) mostrar();
+  recargar(true);
+}
+
+/* ───── Buscador ───── */
+async function buscar() {
+  const q = ($('#bq') || {}).value || '';
+  if (q.trim().length < 2) return;
+  empujar(mostrar);
+  cargando('Buscando…');
+  try {
+    const r = await llamar('appBuscar', q);
+    let h = `<div class="card" style="padding:10px"><input type="search" id="bq" value="${esc(q)}" onkeydown="if(event.key==='Enter'){PILA.pop();buscar()}" style="width:100%;padding:12px;font-size:16px;border:1px solid #d1d5db;border-radius:10px"></div>`;
+    h += '<div class="card">' + (r.length ? r.map(x => `<div class="fila" onclick="abrirSeccion('${x.ir}')"><span>${x.icono} ${esc(x.texto)}<br><span class="sub">${esc(x.sec)}${x.detalle ? ' · ' + esc(x.detalle) : ''}</span></span></div>`).join('')
+      : '<div class="sub">No encontré nada con eso.</div>') + '</div>';
+    pintar(h, 'Buscar');
+  } catch (e) { error(e); }
+}
+function abrirSeccion(id) { marcarHist(); VISTA = id; navBar(); mostrar(); PILA = [() => { VISTA = 'inicio'; navBar(); mostrar(); }]; $('#atras').style.display = ''; }
+
+/* ───── Más ───── */
+function seccionesMas() {
+  return (EXTRA.regs || []).map(r => `<button onclick="abrirSeccion('${r.id}')"><span>${r.icono}</span>${esc(r.nombre)}</button>`).join('') +
+    `<button onclick="abrirSeccion('suscripciones')"><span>🔁</span>Pagos fijos</button>`;
+}
+function vistaMas() {
+  pintar(`<div class="card"><h2>Secciones</h2><div class="rejilla">${seccionesMas()}</div></div>` +
+    (EXTRA.regs || []).map(r => `<div class="card" onclick="abrirSeccion('${r.id}')"><div class="mod"><div class="ic">${r.icono}</div><div><h2 style="margin:0">${esc(r.nombre)}</h2><div class="sub">${esc(r.ayuda)}</div></div></div></div>`).join(''), 'Más');
+}
+
+/* ───── Registros genéricos: documentos, garantías, estudios, préstamos, pendientes ───── */
+let REG = {};
+const defReg = id => (EXTRA.regs || []).find(r => r.id === id);
+
+async function vistaRegistro(id) {
+  const d = defReg(id);
+  cargando();
+  try { REG[id] = await llamar('appRegLista', id); } catch (e) { return error(e); }
+  const L = REG[id];
+  let h = `<button class="btn" onclick="formReg('${id}')">+ Agregar</button><div style="height:12px"></div><div class="card"><div class="sub">${esc(d.ayuda)}</div>`;
+  if (!L.filas.length) h += '<div style="margin-top:8px">Todavía no hay nada aquí.</div>';
+  L.filas.forEach((o, i) => {
+    const det = d.campos.filter(c => c.k !== d.titulo && o[c.k] && !['area', 'archivo'].includes(c.t)).slice(0, 4).map(c => esc(o[c.k])).join(' · ');
+    const chip = o.terminado ? '' : o.dias == null ? '' : `<span class="chip ${o.dias < 0 ? 'vencido' : o.dias <= (parseInt(o.aviso) || 5) ? 'pronto' : 'gris'}">${cuando(o.dias)}</span>`;
+    let extra = '';
+    if (id === 'metas') {
+      const num = t => Number(String(t || '').replace(/[^0-9]/g, '')) || 0;
+      const pct = num(o.objetivo) ? Math.min(100, Math.round(num(o.ahorrado) * 100 / num(o.objetivo))) : 0;
+      extra = `<div class="barra"><i style="width:${pct}%"></i></div><div class="sub">${pct} % · faltan ${pesos(Math.max(0, num(o.objetivo) - num(o.ahorrado)))}</div>`;
+    }
+    h += `<div class="item ${o.terminado ? 'hecho' : ''}" onclick="formReg('${id}', ${i})"><div class="fila" style="border:0;padding:0"><b style="white-space:normal">${esc(o[d.titulo])}</b>${chip}</div><div class="sub">${det}</div>${extra}</div>`;
+  });
+  h += `</div><a href="${L.hojaUrl}" target="_blank">Abrir la hoja</a>`;
+  pintar(h, d.nombre);
+  if (PILA.length) $('#atras').style.display = '';
+}
+
+const aISO = t => { const m = String(t || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+
+function formReg(id, i) {
+  const d = defReg(id), o = i == null ? null : REG[id].filas[i];
+  FOTO = null;
+  empujar(() => vistaRegistro(id));
+  let h = '<div class="card">';
+  d.campos.forEach(c => {
+    if (c.t === 'calculado') { if (o && o[c.k]) h += `<label class="q">${esc(c.l)}</label><div>${esc(o[c.k])}</div>`; return; }
+    let v = o ? o[c.k] : (c.def === 'hoy' ? hoyISO() : c.def != null ? c.def : '');
+    if (o && c.t === 'fecha') v = aISO(v);
+    if (o && (c.t === 'pesos' || c.t === 'numero')) v = String(v).replace(/[^0-9]/g, '') ? Number(String(v).replace(/[^0-9]/g, '')).toLocaleString('es-CO') : '';
+    const lab = `<label class="q">${esc(c.l)}${c.req ? ' <span style="color:var(--r)">*</span>' : ''}</label>` + (c.ayuda ? `<div class="ayuda">${esc(c.ayuda)}</div>` : '');
+    const n = 'r_' + c.k;
+    if (c.t === 'texto') h += lab + `<input type="text" id="${n}" value="${esc(v)}" placeholder="${esc(c.ej || '')}">`;
+    else if (c.t === 'area') h += lab + `<textarea id="${n}" rows="2">${esc(v)}</textarea>`;
+    else if (c.t === 'fecha') h += lab + `<input type="date" id="${n}" value="${esc(v)}">`;
+    else if (c.t === 'numero' || c.t === 'pesos') h += lab + `<input type="text" inputmode="numeric" id="${n}" value="${esc(v)}" oninput="fmtNum(this)">`;
+    else if (c.t === 'opcion') h += lab + `<select id="${n}"><option value="">Escoger…</option>${c.ops.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+    else if (c.t === 'archivo') h += `<div class="foto"><b>📎 ${esc(c.l)}</b> <span class="sub">(opcional)</span>${o && o[c.k] ? `<div class="sub">Ya tiene archivo guardado. Sube otro solo si quieres cambiarlo.</div>` : ''}
+      <div class="ayuda">Se guarda en tu Drive, carpeta "Mi vida - Documentos".</div><input type="file" accept="image/*,application/pdf" onchange="leerFoto(this)"><div id="vfoto"></div></div>`;
+  });
+  h += `<div class="err" id="er"></div><button class="btn" onclick="guardarReg('${id}', ${o ? o.fila : 0}, this)">${o ? 'Guardar cambios' : 'Guardar'}</button>`;
+  if (o && d.estado && !o.terminado) h += `<button class="btn sec" onclick="estadoReg('${id}', ${o.fila}, '${d.estado.fin}')">Marcar como ${esc(d.estado.fin.toLowerCase())}</button>`;
+  if (o && id === 'metas') h = `<div class="card"><h2>Abonar a ${esc(o.meta)}</h2><input type="text" inputmode="numeric" id="abono" placeholder="¿Cuánto ahorraste?" oninput="fmtNum(this)"><button class="btn" onclick="abonarMeta(${i}, this)">Abonar</button></div>` + h;
+  if (o) h += `<button class="btn sec" style="background:#fee2e2;color:var(--r)" onclick="borrarReg('${id}', ${i}, this)">Eliminar</button>`;
+  pintar(h + '</div>', o ? o[d.titulo] : 'Nuevo: ' + d.nombre);
+}
+async function guardarReg(id, fila, b) {
+  const d = defReg(id), datos = { fila };
+  d.campos.forEach(c => { const el = document.getElementById('r_' + c.k); if (el) datos[c.k] = el.value; });
+  b.disabled = true; b.textContent = FOTO ? 'Guardando con el archivo…' : 'Guardando…';
+  try { await llamar('appRegGuardar', id, datos, FOTO); FOTO = null; PILA = [() => { VISTA = 'inicio'; navBar(); mostrar(); }]; refrescarVenc(); vistaRegistro(id); }
+  catch (e) { $('#er').textContent = e.message || e; b.disabled = false; b.textContent = 'Guardar'; }
+}
+async function estadoReg(id, fila, estado) {
+  cargando('Guardando…');
+  try { await llamar('appRegEstado', id, fila, estado); PILA = [() => { VISTA = 'inicio'; navBar(); mostrar(); }]; refrescarVenc(); vistaRegistro(id); } catch (e) { error(e); }
+}
+/** Actualiza en segundo plano los datos de Inicio (vencimientos) después de un cambio. */
+function refrescarVenc() { llamar('appInicio').then(r => { EXTRA = r; MODS = r.mods || []; }).catch(() => {}); }
+
+/* ───── Suscripciones y pagos fijos ───── */
+let SUS = null;
+async function vistaSuscripciones() {
+  cargando();
+  try { SUS = await llamar('appSuscripciones'); } catch (e) { return error(e); }
+  let h = `<button class="btn" onclick="formSuscripcion()">+ Agregar suscripción</button><div style="height:12px"></div>
+    <div class="card"><div class="grande">${pesos(SUS.total)}</div><div class="sub">al mes entre todo lo fijo</div></div><div class="card">`;
+  SUS.lista.forEach((x, i) => h += `<div class="item ${x.saltado ? 'hecho' : ''}"><div class="fila" style="border:0;padding:0"><span>${esc(x.nombre)}<br><span class="sub">${x.dia ? 'Día ' + esc(x.dia) + ' · ' : ''}${esc(x.tipo)}${x.cuenta ? ' · ' + esc(x.cuenta) : ''}</span></span><b>${x.valor ? pesos(x.valor) : 'Varía'}</b></div>
+    ${x.auto ? `<div class="acciones">${x.saltado ? `<span class="chip gris">Sin cobro este mes</span><button class="pill" onclick="saltarMes(${i}, false, this)">Deshacer</button>` : `<button class="pill" onclick="saltarMes(${i}, true, this)">⏸ Saltar este mes</button>`}</div>` : ''}</div>`);
+  h += `</div><div class="sub" style="margin:0 4px 10px">Sale de Gastos fijos y Pagos frecuentes de tus finanzas. Para cambiar o quitar uno, edítalo en la hoja.</div><a href="${SUS.hojaUrl}" target="_blank">Abrir Gastos fijos</a>`;
+  pintar(h, 'Pagos fijos');
+  if (PILA.length) $('#atras').style.display = '';
+}
+async function saltarMes(i, saltar, b) {
+  const x = SUS.lista[i];
+  b.disabled = true;
+  try { await llamar('appSaltarMes', x.origen, x.fila, saltar); refrescarVenc(); vistaSuscripciones(); }
+  catch (e) { b.disabled = false; alertaInicio(e); }
+}
+function formSuscripcion() {
+  empujar(vistaSuscripciones);
+  pintar(`<div class="card"><label class="q">Nombre</label><input type="text" id="sn" placeholder="Ej.: Netflix">
+    <label class="q">Valor mensual</label><input type="text" inputmode="numeric" id="sv" oninput="fmtNum(this)">
+    <label class="q">Día de cobro</label><input type="text" inputmode="numeric" id="sd" placeholder="1 a 31">
+    <label class="q">¿De qué cuenta sale?</label><select id="sc">${SUS.cuentas.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    <label class="q">Categoría</label><select id="sk">${SUS.categorias.map(c => `<option ${c === 'Suscripciones' ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+    <div class="ayuda" style="margin-top:8px">Queda en Gastos fijos y se registra solo cada mes en tus finanzas.</div>
+    <div class="err" id="er"></div><button class="btn" onclick="guardarSuscripcion(this)">Guardar</button></div>`, 'Nueva suscripción');
+}
+async function guardarSuscripcion(b) {
+  b.disabled = true;
+  try { await llamar('appNuevaSuscripcion', { nombre: $('#sn').value, valor: $('#sv').value, dia: $('#sd').value, cuenta: $('#sc').value, categoria: $('#sk').value });
+        PILA = [() => { VISTA = 'inicio'; navBar(); mostrar(); }]; refrescarVenc(); vistaSuscripciones(); }
+  catch (e) { $('#er').textContent = e.message || e; b.disabled = false; }
+}
+
+/* ───── Correo ───── */
+function tarjetaCorreo() {
+  const c = EXTRA.correo || {};
+  if (c.error) return `<div class="card"><h2>📧 Correo</h2><div class="err">${esc(c.error)}</div></div>`;
+  if (c.sinClave) return '';
+  if (!(c.items || []).length) return `<div class="card" style="padding:10px 14px"><div class="fila" style="border:0;padding:0;align-items:center"><span>📧 <span class="sub">${c.resumen ? 'Correo revisado ' + esc(c.resumen.cuando) + ': nada pendiente' : 'Correo sin revisar'}</span></span><button class="mini" onclick="revisarCorreo(this)">Revisar</button></div></div>`;
+  let h = `<div class="card"><h2>📧 Correo</h2>`;
+  if (c.resumen) h += `<div style="font-size:15px">${esc(c.resumen.texto)}</div><div class="sub" style="margin-top:4px">Revisado ${esc(c.resumen.cuando)} · ${c.resumen.correos} correos</div>`;
+  else h += '<div class="sub">Todavía no lo he revisado.</div>';
+  (c.items || []).forEach(i => {
+    h += `<div class="item"><b>${esc(i.titulo)}</b><div class="sub">${esc(i.tipo)}${i.fecha ? ' · ' + esc(i.fecha.split('-').reverse().join('/')) : ''}${i.hora ? ' ' + esc(i.hora) : ''} · ${esc(i.de)}</div>
+      <div class="acciones">${i.fecha ? `<button class="pill" onclick="accionCorreo(${i.fila},'calendario',this)">📅 Al calendario</button>` : ''}<button class="pill" onclick="accionCorreo(${i.fila},'pendiente',this)">✅ A pendientes</button><button class="pill" onclick="accionCorreo(${i.fila},'descartar',this)">Descartar</button>${i.enlace ? `<a class="pill" href="${esc(i.enlace)}" target="_blank" style="text-decoration:none">Ver correo</a>` : ''}</div></div>`;
+  });
+  return h + `<button class="btn sec" onclick="revisarCorreo(this)">Revisar ahora</button></div>`;
+}
+async function accionCorreo(fila, accion, b) {
+  b.disabled = true;
+  try { EXTRA.correo = await llamar('appCorreoAccion', fila, accion); if (accion !== 'descartar') refrescarVenc(); vistaInicio(); }
+  catch (e) { b.disabled = false; alertaInicio(e); }
+}
+async function revisarCorreo(b) {
+  b.disabled = true; b.textContent = 'Leyendo tu correo…';
+  try { EXTRA.correo = await llamar('appCorreoRevisar'); vistaInicio(); }
+  catch (e) { b.disabled = false; b.textContent = 'Revisar ahora'; alertaInicio(e); }
+}
+function alertaInicio(e) { const d = document.createElement('div'); d.className = 'err card'; d.textContent = e.message || e; $('#app').prepend(d); window.scrollTo(0, 0); }
+
+/* ───── Borrar y abonar ───── */
+async function borrarReg(id, i, b) {
+  if (!b.dataset.ok) { b.dataset.ok = 1; b.textContent = '¿Seguro? Toca otra vez para eliminar'; return; }
+  const o = REG[id].filas[i], d = defReg(id);
+  b.disabled = true;
+  try { await llamar('appRegBorrar', id, o.fila, o[d.titulo]); PILA.pop(); toast('Eliminado: ' + o[d.titulo]); refrescarVenc(); vistaRegistro(id); }
+  catch (e) { b.disabled = false; $('#er').textContent = e.message || e; }
+}
+async function abonarMeta(i, b) {
+  const o = REG.metas.filas[i];
+  b.disabled = true;
+  try { await llamar('appMetaAbonar', o.fila, $('#abono').value, o.meta); PILA.pop(); toast('Abono guardado en ' + o.meta); vistaRegistro('metas'); }
+  catch (e) { b.disabled = false; toast(e.message || String(e)); }
+}
+
+/* ───── Gráfico del mes ───── */
+async function cargarGrafico() {
+  try {
+    const g = await llamar('appGraficoMes');
+    const el = $('#graf'); if (!el) return;
+    const max = Math.max(1, ...g.cats.map(c => Math.max(c.actual, c.anterior)));
+    const dif = g.total - g.anteriorAHoy;
+    let h = `<h2>📊 Gastos de ${esc(g.mes)}</h2><div class="grande">${pesos(g.total)}</div>
+      <div class="sub">A esta fecha de ${esc(g.mesAnt)} llevabas ${pesos(g.anteriorAHoy)} (${dif > 0 ? pesos(dif) + ' más' : dif < 0 ? pesos(-dif) + ' menos' : 'igual'}). ${esc(g.mesAnt)} completo: ${pesos(g.anterior)}.</div>`;
+    g.cats.forEach(c => h += `<div style="margin-top:10px"><div class="fila" style="border:0;padding:0"><span>${esc(c.cat)}</span><b>${pesos(c.actual)}</b></div>
+      <div class="gbar"><i style="width:${c.actual * 100 / max}%"></i></div><div class="gbar"><i class="ant" style="width:${c.anterior * 100 / max}%"></i>${c.anterior ? pesos(c.anterior) : ''}</div></div>`);
+    if (!g.cats.length) h += '<div class="sub">Sin gastos todavía.</div>';
+    el.innerHTML = h + `<div class="sub" style="margin-top:8px">Barra verde: ${esc(g.mes)} · gris: ${esc(g.mesAnt)}</div>`;
+  } catch (e) { const el = $('#graf'); if (el) el.innerHTML = '<div class="err">' + esc(e.message || e) + '</div>'; }
+}
+
+/* ───── Gasto rápido: una sola pantalla, con Gemini opcional ───── */
+let RAP = {};
+function ultimaCuenta() { try { return localStorage.getItem('mividaCuenta') || ''; } catch (e) { return ''; } }
+function formRapido(p, sinPila) {
+  p = p || {};
+  const R = EXTRA.rapido || {};
+  if (R.error) return error(R.error);
+  if (!sinPila) { FOTO = null; empujar(mostrar); }
+  RAP = Object.assign({ tipo: 'Gasto', cuenta: ultimaCuenta(), categoria: '', valor: '', desc: '', fecha: hoyISO(), proyecto: '' }, RAP.mantener ? RAP : {}, p);
+  RAP.mantener = false;
+  const deuda = RAP.tipo === 'Pago de deuda';
+  const frec = RAP.tipo === 'Ingreso' ? R.frecIngreso : R.frecGasto;
+  const todas = RAP.tipo === 'Ingreso' ? R.catIngreso : R.catGasto;
+  let h = '<div class="card">';
+  if (EXTRA.gemini && !deuda) h += `<div class="ia"><b>✨ Escríbelo o díctalo</b><div class="ayuda">Ej.: "almuerzo 15 mil en efectivo". Para dictar usa el micrófono del teclado.</div>
+    <div style="display:flex;gap:6px"><input type="text" id="rtexto" style="flex:1"><button class="mini" onclick="entender(this)">Entender</button></div></div>`;
+  if (deuda) h += `<h2>Pago de deuda: ${esc(RAP.categoria)}</h2>`;
+  else h += `<div class="chips">${['Gasto', 'Ingreso'].map(t => `<button class="pill ${RAP.tipo === t ? 'on' : ''}" onclick="rapTipo('${t}')">${t}</button>`).join('')}</div>`;
+  h += `<label class="q">Valor</label><input type="text" inputmode="numeric" id="rvalor" class="valor" value="${RAP.valor ? Number(String(RAP.valor).replace(/[^0-9]/g, '')).toLocaleString('es-CO') : ''}" oninput="fmtNum(this)" placeholder="$0">
+    <label class="q">Cuenta</label><div class="chips" id="rcuentas">${(R.cuentas || []).map(c => `<button class="pill ${RAP.cuenta === c ? 'on' : ''}" onclick="rapSel('cuenta','${esc(c)}',this,'#rcuentas')">${esc(c)}</button>`).join('')}</div>`;
+  if (!deuda) {
+    const otras = (todas || []).filter(c => !(frec || []).includes(c));
+    h += `<label class="q">Categoría</label><div class="chips" id="rcats">${(frec || []).map(c => `<button class="pill ${RAP.categoria === c ? 'on' : ''}" onclick="rapSel('categoria','${esc(c)}',this,'#rcats')">${esc(c)}</button>`).join('')}</div>
+      <select id="rotra" style="margin-top:8px" onchange="rapOtra(this)"><option value="">Otra categoría…</option>${otras.map(c => `<option ${RAP.categoria === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`;
+  }
+  h += `<label class="q">Descripción <span class="sub">(opcional)</span></label><input type="text" id="rdesc" value="${esc(RAP.desc)}">
+    <label class="q">Fecha</label><input type="date" id="rfecha" value="${esc(RAP.fecha || hoyISO())}">`;
+  if (!deuda && RAP.tipo === 'Gasto' && (R.proyectos || []).length) h += `<label class="q">Proyecto <span class="sub">(opcional)</span></label><select id="rproy"><option value="">Ninguno</option>${R.proyectos.map(x => `<option ${RAP.proyecto === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+  h += bloqueFoto();
+  if (EXTRA.gemini && !deuda) h += `<button class="mini" style="margin-top:8px" onclick="leerFacturaIA(this)">✨ Leer la factura y llenar</button>`;
+  h += `<div class="err" id="er"></div><button class="btn" onclick="guardarRapido(this)">Guardar</button>`;
+  if (RAP.frecFila && RAP.mes) h += `<button class="btn sec" onclick="pagadoFuera(this)">Ya estaba pagado, no descontar</button><div class="ayuda">Úsalo si lo pagaste antes de empezar a registrar o ya está en otro movimiento: lo quita de vencimientos este mes sin tocar el saldo.</div>`;
+  h += '</div>';
+  pintar(h, RAP.titulo || 'Registrar');
+}
+function rapLeer() {
+  RAP.valor = ($('#rvalor') || {}).value || ''; RAP.desc = ($('#rdesc') || {}).value || ''; RAP.fecha = ($('#rfecha') || {}).value || hoyISO();
+  if ($('#rproy')) RAP.proyecto = $('#rproy').value;
+}
+function rapTipo(t) { rapLeer(); RAP.tipo = t; RAP.categoria = ''; RAP.mantener = true; formRapido({}, true); }
+function rapSel(k, v, b, cont) { RAP[k] = v; document.querySelectorAll(cont + ' .pill').forEach(x => x.classList.toggle('on', x === b)); if (k === 'categoria' && $('#rotra')) $('#rotra').value = ''; }
+function rapOtra(sel) { RAP.categoria = sel.value; document.querySelectorAll('#rcats .pill').forEach(x => x.classList.remove('on')); }
+function aplicarIA(r) {
+  rapLeer();
+  ['tipo', 'cuenta', 'categoria', 'desc', 'fecha'].forEach(k => { if (r[k]) RAP[k] = r[k]; });
+  if (r.valor) RAP.valor = String(r.valor);
+  RAP.mantener = true; formRapido({}, true);
+  toast('Revisa los datos y toca Guardar');
+}
+async function entender(b) {
+  const t = $('#rtexto').value;
+  b.disabled = true; b.textContent = 'Pensando…';
+  try { aplicarIA(await llamar('appInterpretarGasto', t)); }
+  catch (e) { b.disabled = false; b.textContent = 'Entender'; $('#er').textContent = e.message || e; }
+}
+async function leerFacturaIA(b) {
+  if (!FOTO) { $('#er').textContent = 'Primero escoge la foto de la factura.'; return; }
+  b.disabled = true; b.textContent = 'Leyendo la factura…';
+  try { const f = FOTO; aplicarIA(await llamar('appLeerFactura', f)); FOTO = f; $('#vfoto').innerHTML = f.tipo === 'application/pdf' ? '📄 ' + esc(f.nombre) : `<img src="data:${f.tipo};base64,${f.base64}">`; }
+  catch (e) { b.disabled = false; b.textContent = '✨ Leer la factura y llenar'; $('#er').textContent = e.message || e; }
+}
+async function pagadoFuera(b) {
+  b.disabled = true;
+  try {
+    await llamar('appPagadoPorFuera', RAP.frecFila, RAP.mes);
+    if (RAP.venc != null && EXTRA.venc && EXTRA.venc.items[RAP.venc]) { EXTRA.venc.items.splice(RAP.venc, 1); guardarCache(); }
+    const t = RAP.desc; PILA.pop(); RAP = {};
+    toast('✅ ' + t + ' marcado como pagado, sin descontar saldo');
+    mostrar(); recargar(true);
+  } catch (e) { b.disabled = false; $('#er').textContent = e.message || e; }
+}
+async function guardarRapido(b) {
+  rapLeer();
+  if (!RAP.cuenta) { $('#er').textContent = 'Escoge la cuenta.'; return; }
+  if (!RAP.categoria) { $('#er').textContent = 'Escoge la categoría.'; return; }
+  b.disabled = true; b.textContent = FOTO ? 'Guardando con la foto…' : 'Guardando…';
+  try {
+    await llamar('appMovimiento', { tipo: RAP.tipo, valor: RAP.valor, cuenta: RAP.cuenta, categoria: RAP.categoria, desc: RAP.desc, fecha: RAP.fecha, proyecto: RAP.proyecto, foto: FOTO });
+    try { localStorage.setItem('mividaCuenta', RAP.cuenta); } catch (e) {}
+    if (RAP.venc != null && EXTRA.venc && EXTRA.venc.items[RAP.venc]) { EXTRA.venc.items.splice(RAP.venc, 1); guardarCache(); }
+    FOTO = null;
+    const msg = (RAP.tipo === 'Ingreso' ? 'Ingreso' : RAP.tipo === 'Pago de deuda' ? 'Pago' : 'Gasto') + ' de ' + pesos(Number(RAP.valor.replace(/[^0-9]/g, ''))) + ' guardado';
+    PILA.pop(); RAP = {};
+    toast('✅ ' + msg, { t: 'Otro', f: () => formRapido() });
+    mostrar(); recargar(true);
+  } catch (e) { b.disabled = false; b.textContent = 'Guardar'; $('#er').textContent = e.message || e; }
+}
+
+iniciar();
+</script>
+</body>
+</html>
